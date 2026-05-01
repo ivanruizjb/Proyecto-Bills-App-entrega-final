@@ -1,0 +1,87 @@
+<div class="expenses-container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h2>Lista de Gastos</h2>
+            <p>Administra y revisa tus gastos recientes</p>
+        </div>
+
+        <button class="add-btn" (click)="openModal()">
+            + Nuevo gasto
+        </button>
+    </div>
+
+
+    <!-- MODAL FORMULARIO -->
+    <div class="modal-backdrop" *ngIf="showModal()">
+
+        <div class="modal">
+            <!-- TÍTULO DINÁMICO -->
+            <h2>{{ modalMessage()}}</h2>
+            <app-expense-add *ngIf="showModal()" [expense]="selectedExpense()" (expenseCreated)="onExpenseAdded($event)">
+            </app-expense-add>
+
+            <button class="close-btn" (click)="closeModal()">
+                Cerrar
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+    <div class="table-card">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>DESCRIPCIÓN</th>
+                    <th>MONTO</th>
+                    <th>FECHA</th>
+                    <th>CATEGORÍA</th>
+                    <th>ACCIONES</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let expense of expensesList()">
+
+                    <td>{{ expense.description }}</td>
+
+                    <td class="amount">
+                        $ {{ expense.amount | number:'1.2-2' }}
+                    </td>
+
+                    <td>
+                        {{ expense.date | date:'dd/MM/yyyy' }}
+                    </td>
+
+                    <td>
+                        <span class="badge" [ngClass]="expensecategory[expense.category]">
+                            {{ expensecategory[expense.category] }}
+                        </span>
+                    </td>
+                    <td>
+
+                        <button class="action-btn edit-btn" (click)="editExpense(expense)">
+                            ✏️ Editar
+                        </button>
+
+                        <button class="action-btn delete-btn" (click)="deleteExpense(expense.id)">
+                            🗑️ Eliminar
+                        </button>
+
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

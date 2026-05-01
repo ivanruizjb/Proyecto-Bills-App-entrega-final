@@ -1,0 +1,39 @@
+.header {
+  background: #42464b;
+    color: #fff;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo .icon {
+    font-size: 24px;
+    margin-right: 10px;
+}
+
+.logo h1 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.nav {
+    color: white;
+    margin-left: 1rem;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.nav:hover {
+    text-decoration: underline;
+    color: yellow;
+}
+
+.nav a .active {
+    border-bottom: 2px solid yellow;
+}
