@@ -1,10 +1,10 @@
 export enum ExpenseCategory {
-    Housing,
-    Food,
-    Entertainment,
-    Health,
-    Transport,
-    Others,
+    Housing = 0,
+    Food = 1,
+    Entertainment = 2,
+    Health = 3,
+    Transport = 4,
+    Others = 5
 }
 
 export interface Expense {
@@ -15,10 +15,10 @@ export interface Expense {
     category: ExpenseCategory;
 }
 export interface ExpenseAdd {
-  description: string;
-  amount: number;
-  date: string;
-  category: ExpenseCategory;
+    description: string;
+    amount: number;
+    date: string;
+    category: ExpenseCategory;
 }
 
 export type ExpenseInput = Omit<Expense, 'id'>;

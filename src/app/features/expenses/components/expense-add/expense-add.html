@@ -1,47 +1,44 @@
-<div class="form-card">
+<form [formGroup]="expenseForm" (ngSubmit)="addExpense()">
 
+  <div class="form-group">
+    <label>Descripción</label>
+    <input type="text" formControlName="description" />
+    <small class="error-message" *ngIf="expenseForm.get('description')?.touched && expenseForm.get('description')?.errors?.['required']">
+      La descripción es obligatoria
+    </small>
+    <small class="error-message" *ngIf="expenseForm.get('description')?.errors?.['maxlength']">
+      Máximo 40 caracteres
+    </small>
+    <small class="error-message" *ngIf="expenseForm.get('description')?.errors?.['minlength']">
+      Mínimo 3 caracteres
+    </small>
+  </div>
 
-  <form (ngSubmit)="addExpense()">
+  <div class="form-group">
+    <label>Monto</label>
+    <input type="number" formControlName="amount" />
+    <small class="error-message" *ngIf="expenseForm.get('amount')?.errors?.['min']">
+      Debe ser mayor a 0
+    </small>
+  </div>
 
-    <div class="form-group">
-      <label>Descripción</label>
-      <input type="text" [(ngModel)]="description" name="description" required />
-    </div>
+  <div class="form-group">
+    <label>Fecha</label>
+    <input type="date" formControlName="date" />
+  </div>
 
+  <div class="form-group">
+    <label>Categoría</label>
+    <select formControlName="category">
+      <option [ngValue]="0">🏠 Vivienda</option>
+      <option [ngValue]="1">🍽️ Comida</option>
+      <option [ngValue]="2">🎬 Entretenimiento</option>
+      <option [ngValue]="3">🏥 Salud</option>
+      <option [ngValue]="4">🚗 Transporte</option>
+      <option [ngValue]="5">📦 Otros</option>
+    </select>
+  </div>
 
-    <div class="form-group">
-      <label>Monto</label>
-      <input type="number" [(ngModel)]="amount" name="amount" required />
-    </div>
+  <button type="submit">Guardar gasto</button>
 
-
-    <div class="form-group">
-      <label>Fecha</label>
-      <input type="date" [(ngModel)]="date" name="date" required />
-    </div>
-
-
-    <div class="form-group">
-      <label>Categoría</label>
-
-      <select [(ngModel)]="category" name="category" required>
-
-        <option [ngValue]="0">🏠Vivienda</option>
-        <option [ngValue]="1">🍽️Comida</option>
-        <option [ngValue]="2">🎬Entretenimiento</option>
-        <option [ngValue]="3">🏥Salud</option>
-        <option [ngValue]="4">🚗Transporte</option>
-        <option [ngValue]="5">📦Otros</option>
-
-      </select>
-
-    </div>
-
-
-    <button type="submit">
-      Guardar gasto
-    </button>
-
-  </form>
-
-</div>
+</form>

@@ -1,45 +1,60 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, EventEmitter, Output, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Expense, ExpenseCategory } from '../../models/expense-model';
-import { Input } from '@angular/core';
+
+export interface CanComponentDeactivate {
+  canDeactivate: () => boolean;
+}
 
 @Component({
   selector: 'app-expense-add',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './expense-add.html',
   styleUrls: ['./expense-add.css']
 })
-export class ExpenseAdd {
+export class ExpenseAdd implements OnChanges, CanComponentDeactivate {
+  @Output() expenseCreated = new EventEmitter<Omit<Expense, 'id'>>();
+  @Input() expense: Expense | null = null;
 
-@Output() expenseCreated = new EventEmitter<Omit<Expense, 'id'>>();
-  description = '';
-  amount = 0;
-  date = '';
-  category = ExpenseCategory.Others;;
+  expenseForm: FormGroup;
 
-  addExpense() {
-
-    const expenseData = {
-
-      description: this.description,
-      amount: this.amount,
-      date: this.date,
-      category: this.category
-    };
-
-    this.expenseCreated.emit(expenseData);
+  constructor(private fb: FormBuilder) {
+    this.expenseForm = this.fb.group({
+      description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(40)]],
+      amount: [0, [Validators.required, Validators.min(1)]],
+      date: ['', Validators.required],
+      category: [ExpenseCategory.Others]
+    });
   }
 
-  @Input() expense: Expense | null = null;
-  ngOnChanges() {
-
-    if (this.expense) {
-      this.description = this.expense.description;
-      this.amount = this.expense.amount;
-      this.date = this.expense.date;
-      this.category = this.expense.category;
+  addExpense(): void {
+    if (this.expenseForm.invalid) {
+      this.expenseForm.markAllAsTouched();
+      return;
     }
+
+    this.expenseCreated.emit(this.expenseForm.value);
+    this.expenseForm.reset();
+  }
+
+  ngOnChanges(): void {
+    if (this.expense) {
+      this.expenseForm.patchValue({
+        description: this.expense.description,
+        amount: this.expense.amount,
+        date: this.expense.date,
+        category: this.expense.category
+      });
+    }
+  }
+
+  canDeactivate(): boolean {
+    if (this.expenseForm.dirty) {
+      return confirm('Tienes cambios sin guardar ¿Deseas salir?');
+    }
+
+    return true;
   }
 }

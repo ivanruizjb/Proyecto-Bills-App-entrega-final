@@ -1,10 +1,11 @@
-.header {
-  background: #42464b;
-    color: #fff;
-    padding: 10px 20px;
+header {
+    height: 60px;
+    background: #2f3542;
+    color: white;
+
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    padding: 0 20px;
 }
 
 .logo {
@@ -12,19 +13,8 @@
     align-items: center;
 }
 
-.logo .icon {
-    font-size: 24px;
-    margin-right: 10px;
-}
-
-.logo h1 {
-    font-size: 20px;
-    margin: 0;
-}
-
 .nav {
     color: white;
-    margin-left: 1rem;
     text-decoration: none;
     font-weight: 500;
 }

@@ -1,87 +1,80 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Expense, ExpenseCategory } from '../../models/expense-model';
-import { NgFor, NgClass, DatePipe, DecimalPipe, NgIf } from '@angular/common';
+import { Component, inject, signal, computed, ViewChild } from '@angular/core';
+import { NgFor, NgIf, NgClass, DatePipe, CurrencyPipe } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Expense, ExpenseCategory, ExpenseInput } from '../../models/expense-model';
+import { ExpenseService } from '../../services/expenseService';
 import { ExpenseAdd } from '../expense-add/expense-add';
-import { ExpenseService } from '../../services/expenseServices';
 
 @Component({
   selector: 'app-expense-list',
   standalone: true,
-  imports: [NgIf, NgFor, NgClass, DatePipe, DecimalPipe, ExpenseAdd],
+  imports: [NgIf, NgFor, NgClass, DatePipe, CurrencyPipe, ExpenseAdd],
   templateUrl: './expense-list.html',
-  styleUrl: './expense-list.css',
+  styleUrls: ['./expense-list.css']
 })
-export class ExpenseList implements OnInit {
-  expensecategory = ExpenseCategory;
+export class ExpenseList {
+  @ViewChild(ExpenseAdd) expenseForm!: ExpenseAdd;
+
+  expenseCategory = ExpenseCategory;
+
   showModal = signal(false);
-  modalMessage = signal('Agrega un nuevo gasto a tu lista');
+  modalMessage = signal('');
   selectedExpense = signal<Expense | null>(null);
-  expensesList = signal<Expense[]>([]);
+  searchText = signal('');
 
   private expenseService = inject(ExpenseService);
-  
-  closeModal() {
-    this.showModal.set(false);
-  }
-  // obtener lista desde API
-  getExpensesList(): void {
-    this.expenseService.getExpensesList()
-      .subscribe((expenses) => {
-        this.expensesList.set(expenses);
-      });
-  }
-  ngOnInit(): void {
-    this.getExpensesList();
+
+  expensesList = toSignal(this.expenseService.expenses$, { initialValue: [] });
+
+  filteredExpenses = computed(() => {
+    const text = this.searchText().toLowerCase();
+    return this.expensesList().filter((e: Expense) =>
+      e.description.toLowerCase().includes(text)
+    );
+  });
+
+  categoryConfig: Record<ExpenseCategory, { label: string; badge: string; avatar: string; emoji: string }> = {
+    [ExpenseCategory.Housing]:       { label: 'Housing',       badge: 'badge-housing',       avatar: 'avatar-housing',       emoji: '🏠' },
+    [ExpenseCategory.Food]:          { label: 'Food',          badge: 'badge-food',          avatar: 'avatar-food',          emoji: '🛒' },
+    [ExpenseCategory.Entertainment]: { label: 'Entertainment', badge: 'badge-entertainment', avatar: 'avatar-entertainment', emoji: '🎬' },
+    [ExpenseCategory.Health]:        { label: 'Health',        badge: 'badge-health',        avatar: 'avatar-health',        emoji: '🏥' },
+    [ExpenseCategory.Transport]:     { label: 'Transport',     badge: 'badge-transport',     avatar: 'avatar-transport',     emoji: '🚗' },
+    [ExpenseCategory.Others]:        { label: 'Others',        badge: 'badge-others',        avatar: 'avatar-others',        emoji: '💳' }
+  };
+
+  constructor() {
+    this.expenseService.loadExpenses();
   }
 
-  // abrir modal nuevo gasto
   openModal(): void {
     this.selectedExpense.set(null);
-    this.modalMessage.set('Agrega un nuevo gasto a tu lista');
+    this.modalMessage.set('Agrega un nuevo gasto');
     this.showModal.set(true);
   }
 
-  // guardar gasto (crear o editar)
-  onExpenseAdded(data: Omit<Expense, 'id'>): void {
+  closeModal(): void {
+    if (this.expenseForm?.canDeactivate() === false) return;
+    this.showModal.set(false);
+  }
 
+  editExpense(expense: Expense): void {
+    this.selectedExpense.set(expense);
+    this.modalMessage.set('Edita tu gasto');
+    this.showModal.set(true);
+  }
+
+  onExpenseAdded(data: ExpenseInput): void {
     if (this.selectedExpense()) {
-
-      this.expenseService
-        .editExpense(this.selectedExpense()!.id, {
-          id: this.selectedExpense()!.id,
-          ...data
-        })
-        .subscribe(() => {
-          this.getExpensesList();
-        });
-
+      const updated: Expense = { id: this.selectedExpense()!.id, ...data };
+      this.expenseService.editExpense(updated.id, updated);
     } else {
-
-      this.expenseService
-        .addExpense(data)
-        .subscribe(() => {
-          this.getExpensesList();
-        });
-
+      this.expenseService.addExpense(data);
     }
-
     this.selectedExpense.set(null);
     this.showModal.set(false);
   }
 
-  // eliminar gasto
   deleteExpense(id: number): void {
-    this.expenseService
-      .deleteExpense(id)
-      .subscribe(() => {
-        this.getExpensesList();
-      });
-  }
-
-  // editar gasto
-  editExpense(expense: Expense): void {
-    this.selectedExpense.set(expense);
-    this.modalMessage.set('Editar gasto');
-    this.showModal.set(true);
+    this.expenseService.deleteExpense(id);
   }
 }

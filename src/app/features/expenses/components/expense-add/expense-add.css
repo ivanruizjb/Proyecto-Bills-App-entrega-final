@@ -27,3 +27,17 @@ button {
   border-radius: 6px;
   cursor: pointer;
 }
+
+.error-message{
+
+    color:#ef4444;
+
+    font-size:13px;
+
+    display:block;
+
+    margin-top:6px;
+
+    font-weight:500;
+
+}

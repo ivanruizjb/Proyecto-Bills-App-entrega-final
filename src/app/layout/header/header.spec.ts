@@ -19,4 +19,15 @@ describe('Header', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('debe renderizar encabezado', () => {
+
+    const html =
+      fixture.nativeElement as HTMLElement;
+
+    expect(
+      html.textContent
+    ).toBeTruthy();
+
+  });
 });
